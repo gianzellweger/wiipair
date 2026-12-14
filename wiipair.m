@@ -7,6 +7,9 @@
 // reverse, handed to bluetoothd as raw bytes through private IOBluetooth calls.
 //
 // Build with the Makefile next to this file (clang + macOS SDK, no Swift).
+//
+// Copyright 2026 gianzellweger
+// SPDX-License-Identifier: GPL-2.0-or-later
 #import <Foundation/Foundation.h>
 #import <IOBluetooth/IOBluetooth.h>
 #import <CoreBluetooth/CoreBluetooth.h>
