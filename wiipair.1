@@ -1,0 +1,159 @@
+.Dd December 14, 2026
+.Dt WIIPAIR 1
+.Os
+.Sh NAME
+.Nm wiipair
+.Nd pair a Nintendo Wii Remote with this Mac
+.Sh SYNOPSIS
+.Nm
+.Op Fl v
+.Op Fl t Ar seconds
+.Op Fl a Ar address
+.Nm
+.Fl l
+.Nm
+.Fl h | Fl V
+.Sh DESCRIPTION
+.Nm
+pairs a Wii Remote with the Mac's built-in Bluetooth, so that Dolphin and
+other apps can use it as a real Wii Remote.
+.Pp
+On macOS 12 and later, a Wii Remote has to be paired before anything can
+connect to it, and System Settings cannot pair one.
+When the remote's red SYNC button is used, its PIN is the Mac's own
+Bluetooth address written backwards, as raw bytes that cannot be typed into
+the PIN field.
+.Nm
+looks for a remote, starts pairing and answers the PIN request itself.
+.Pp
+Start
+.Nm ,
+then open the battery cover of the remote and press the red SYNC button once.
+The four lights blink while the remote is visible, for about 20 seconds;
+press SYNC again if they stop before the remote is found.
+Do not press 1 and 2 instead: in that mode the remote expects a different PIN
+and pairing fails.
+.Pp
+.Nm
+pairs one remote per run; run it again for each further remote.
+Remotes that are already paired are skipped.
+.Sh OPTIONS
+.Bl -tag -width Ds
+.It Fl a , Fl \-address Ar address
+Pair only the remote with this Bluetooth address, written as six hex pairs
+separated by colons or hyphens, such as
+.Li 00:1E:35:12:34:56 .
+Other remotes found meanwhile are skipped.
+.It Fl t , Fl \-timeout Ar seconds
+How long to look for a remote before giving up: whole seconds from 1 to 3600.
+The default is 120.
+.It Fl l , Fl \-list
+List the Wii Remotes paired with this Mac, with their address and whether
+they are connected, then exit.
+.It Fl v , Fl \-verbose
+Show every Bluetooth device seen while scanning and each pairing step,
+including the PIN bytes sent, and let the Bluetooth framework's own log lines
+through to standard error.
+.It Fl h , Fl \-help
+Show a short summary of the options.
+.It Fl V , Fl \-version
+Show the version.
+.El
+.Sh USING THE REMOTE WITH DOLPHIN
+Dolphin on macOS does not connect to Wii Remotes itself: it uses remotes that
+macOS has already paired and connected.
+In Dolphin, open
+.Sy Controllers ,
+set
+.Sy Wii Remote 1
+to
+.Sy Real Wii Remote
+and turn on
+.Sy Continuous Scanning .
+Once the remote is connected, Dolphin takes it within a few seconds and
+light 1 on the remote stays on.
+.Pp
+Later, pressing any button on the remote reconnects it to the Mac.
+If it does not, click
+.Sy Connect
+next to it under
+.Sy System Settings > Bluetooth .
+.Sh FILES
+.Bl -tag -width Ds -compact
+.It Pa /usr/local/share/wiipair
+Source, this manual and a Makefile.
+.Li make -C /usr/local/share/wiipair install
+rebuilds and reinstalls
+.Nm .
+.El
+.Sh EXIT STATUS
+.Bl -tag -width Ds -compact
+.It 0
+The remote was paired, or
+.Fl l ,
+.Fl h
+or
+.Fl V
+succeeded.
+.It 1
+No unpaired remote was found in time, or pairing failed.
+.It 2
+The command line was wrong.
+.It 3
+Bluetooth is off, or the terminal app is not allowed to use it.
+.El
+.Sh EXAMPLES
+Pair a remote, waiting up to two minutes:
+.Dl wiipair
+.Pp
+Pair one particular remote and show each step:
+.Dl wiipair -v -a 00:1E:35:12:34:56
+.Pp
+Check which remotes are paired and connected:
+.Dl wiipair -l
+.Sh TROUBLESHOOTING
+.Bl -tag -width Ds
+.It Pairing fails, often with Qq (os/kern) protection failure
+bluetoothd is in a bad state.
+Restart it with
+.Li sudo pkill bluetoothd ,
+or restart the Mac, then run
+.Nm
+again.
+Restarting bluetoothd briefly disconnects all Bluetooth devices.
+It can take more than one attempt.
+.It The remote is not found
+Press SYNC while
+.Nm
+is running, not before.
+Weak batteries also make the remote hard to find and pair.
+.It The remote should be paired again
+Remove it under
+.Sy System Settings > Bluetooth
+with
+.Sy Forget This Device ,
+then run
+.Nm
+again.
+.It Qq may not use Bluetooth
+macOS asks the app that runs
+.Nm ,
+such as Terminal, for Bluetooth access.
+Allow it under
+.Sy System Settings > Privacy & Security > Bluetooth .
+.El
+.Sh SEE ALSO
+Dolphin's WiimotePair app, which
+.Nm
+follows:
+.Lk https://github.com/dolphin-emu/WiimotePair
+.Sh CAVEATS
+.Nm
+hands the PIN to bluetoothd through private IOBluetooth interfaces, the same
+ones WiimotePair uses.
+A macOS update can break it.
+.Pp
+Tested on macOS 26.5.1 on Apple Silicon with an original Wii Remote
+(RVL-CNT-01).
+The Wii Remote Plus (RVL-CNT-01-TR) is matched too but untested.
+The Balance Board is not supported.
